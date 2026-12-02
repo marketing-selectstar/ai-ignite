@@ -42,8 +42,8 @@
     for (const input of inputs) {
       input.setCustomValidity('');
       if (input.type !== 'checkbox') input.value = input.value.trim();
-      if (input.name === 'phone' && (!/^[+\d\s().-]+$/.test(input.value) || !/^\d{9,15}$/.test(input.value.replace(/\D/g, '')))) {
-        input.setCustomValidity('전화번호를 확인해 주세요.');
+      if (input.name === 'phone' && !/^01[016789]\d{7,8}$/.test(input.value.replace(/\D/g, ''))) {
+        input.setCustomValidity('휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)');
       }
       if (!input.checkValidity()) {
         error.textContent = input.validationMessage;
@@ -53,7 +53,21 @@
     }
     return true;
   }
-  form.addEventListener('input', e => { if (e.target.setCustomValidity) e.target.setCustomValidity(''); error.textContent = ''; });
+  // Phone: digits only, max 11 digits (010-1234-5678), hyphens added automatically.
+  function formatPhone(value) {
+    let d = value.replace(/\D/g, '');
+    if (/^8210/.test(d)) d = '0' + d.slice(2); // browser autofill "+82 10-…"
+    d = d.slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  form.addEventListener('input', e => {
+    if (e.target.name === 'phone') e.target.value = formatPhone(e.target.value);
+    if (e.target.setCustomValidity) e.target.setCustomValidity('');
+    error.textContent = '';
+  });
   back.addEventListener('click', () => { if (!busy && step > 0) showStep(step - 1); });
 
   // reCAPTCHA: preload early, never stay stuck after a timeout, retry once automatically.
@@ -171,4 +185,17 @@
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('resize', schedule);
   schedule();
+
+  // Landing: open the page at the webinar section (#webinar) unless the URL already has another #anchor.
+  const landing = document.getElementById('webinar');
+  if (landing && !location.hash) {
+    let userMoved = false;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type =>
+      window.addEventListener(type, () => { userMoved = true; }, { once: true, passive: true }));
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const jump = () => { if (!userMoved) landing.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    requestAnimationFrame(() => requestAnimationFrame(jump));
+    // Re-align once images/fonts/ribbon have settled, only if the visitor hasn't scrolled yet.
+    window.addEventListener('load', () => setTimeout(jump, 50), { once: true });
+  }
 })();
