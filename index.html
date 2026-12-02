@@ -5,7 +5,7 @@
 <meta name="naver-site-verification" content="d484114630638db38ffd88db8d3705e9fcdb1553">
 <link rel="stylesheet" href="registration.css">
 <script src="registration-config.js" defer></script>
-<script src="registration.js" defer></script>
+<script src="registration.js?v=3" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -1633,7 +1633,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section class="s bg-off pad" id="about">
   <div class="about-grid">
     <div>
-      <p class="mono-label">AI IGNITE WEBINAR · LIVE</p>
+      <p class="mono-label" id="webinar">AI IGNITE WEBINAR · LIVE</p>
       <h2 class="sec-title event-title">쏟아지는 AI 보안 가이드라인,<br>무엇을 참고하고<br>어떻게 적용할까요?</h2>
       <p class="sec-body">읽을 문서는 늘었는데, 할 일은 더 막막해졌다면.<br>단 90분, 황민영 부대표와 함께 우리에게 필요한 기준만 골라 보세요. 국내외 AI 보안 가이드에서 우리 서비스에 맞는 항목을 고르고 실무 점검 절차로 옮기는 법을 정리합니다.</p>
       <dl class="event-meta"><div><dt>일시</dt><dd>2026년 12월 16일 (수) 14:00–15:30</dd></div><div><dt>연사</dt><dd>황민영 | 셀렉트스타 부대표</dd></div><div><dt>진행</dt><dd>온라인 웨비나 · 무료<br>시청 링크는 당일 이메일·문자로 안내</dd></div></dl>
@@ -1653,7 +1653,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <label for="reg-name">성명</label><input id="reg-name" name="name" autocomplete="name" maxlength="50" required>
           <label for="reg-company">회사</label><input id="reg-company" name="company" autocomplete="organization" maxlength="100" required>
           <label for="reg-email">회사 이메일</label><input id="reg-email" name="email" type="email" autocomplete="email" maxlength="100" placeholder="name@company.com" required>
-          <label for="reg-phone">전화번호</label><input id="reg-phone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="010-0000-0000" required>
+          <label for="reg-phone">전화번호</label><input id="reg-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" required>
         </fieldset>
         <fieldset data-step="1" hidden><legend tabindex="-1">담당 업무를 알려주세요</legend>
           <label for="reg-job">직무</label><select id="reg-job" name="job" required><option value="">선택해 주세요</option><option>비즈니스 / 사업개발 / 기획</option><option>AI 개발자 / 기술전문가 / 연구원 등</option><option>영업</option><option>AI 검증 / 운영 담당자</option><option>마케팅 / 인사 / 백오피스</option><option>기타</option></select>
@@ -1662,7 +1662,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <fieldset data-step="2" hidden><legend tabindex="-1">신청 정보를 확인해 주세요</legend>
           <dl id="reg-review"></dl>
           <label class="reg-consent"><input name="consent" type="checkbox" required><span>개인정보 수집·이용 동의 (필수)</span></label>
-          <details><summary>개인정보 수집·이용 내용</summary><p>수집 주체: 셀렉트스타 주식회사<br>목적: 웨비나 신청 접수, 참가자 관리 및 시청 링크 안내<br>항목: 성명, 회사, 전화번호, 회사 이메일, 직무, 직급<br>보유기간: 행사 종료 후 3개월<br>동의를 거부할 수 있으나, 동의하지 않으면 신청이 어렵습니다.</p></details>
+          <details><summary>개인정보 수집·이용 내용</summary><p>수집 주체: 셀렉트스타 주식회사<br>목적: 웨비나 신청 접수, 참가자 관리 및 시청 링크 안내<br>항목: 성명, 회사, 전화번호, 회사 이메일, 직무, 직급<br>동의를 거부할 수 있으나, 동의하지 않으면 신청이 어렵습니다.</p></details>
           <p class="reg-captcha-notice">이 사이트는 reCAPTCHA로 보호되며 Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">개인정보처리방침</a>과 <a href="https://policies.google.com/terms" target="_blank" rel="noopener">서비스 약관</a>이 적용됩니다.</p>
         </fieldset>
         <div class="reg-hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
