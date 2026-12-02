@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="naver-site-verification" content="d484114630638db38ffd88db8d3705e9fcdb1553" />
+<meta name="naver-site-verification" content="d484114630638db38ffd88db8d3705e9fcdb1553">
+<link rel="stylesheet" href="registration.css">
+<script src="registration-config.js" defer></script>
+<script src="registration.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -1594,7 +1597,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <li><a href="#speakers">연사</a></li>
     <li><a href="events.html">행사</a></li>
   </ul>
-  <a class="nav-cta" href="https://page.stibee.com/subscriptions/212479">뉴스레터 구독</a>
+  <a class="nav-cta" href="#registration">참여 신청하기</a>
 </nav>
 
 <!-- HERO (fire canvas lives here) -->
@@ -1630,25 +1633,52 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <section class="s bg-off pad" id="about">
   <div class="about-grid">
     <div>
-      <p class="mono-label">ABOUT AI IGNITE</p>
-      <h2 class="sec-title">AI 업계의<br><span style="white-space:nowrap;">살아있는 네트워크</span></h2>
-      <p class="sec-body">AI IGNITE는 SELECTSTAR가 주최하는 AI 실무자 중심의 정기 네트워킹 이벤트입니다. 최신 AI 기술 트렌드부터 실제 도입 전략까지, 현장의 목소리를 직접 듣고 업계 리더들과 교류할 수 있는 자리를 만들어갑니다.</p>
+      <p class="mono-label">AI IGNITE WEBINAR · LIVE</p>
+      <h2 class="sec-title event-title">쏟아지는 AI 보안 가이드라인,<br>무엇을 참고하고<br>어떻게 적용할까요?</h2>
+      <p class="sec-body">읽을 문서는 늘었는데, 할 일은 더 막막해졌다면.<br>단 90분, 황민영 부대표와 함께 우리에게 필요한 기준만 골라 보세요. 국내외 AI 보안 가이드에서 우리 서비스에 맞는 항목을 고르고 실무 점검 절차로 옮기는 법을 정리합니다.</p>
+      <dl class="event-meta"><div><dt>일시</dt><dd>2026년 12월 16일 (수) 14:00–15:30</dd></div><div><dt>연사</dt><dd>황민영 | 셀렉트스타 부대표</dd></div><div><dt>진행</dt><dd>온라인 웨비나 · 무료<br>시청 링크는 당일 이메일·문자로 안내</dd></div></dl>
       <div class="checklist">
-        <div class="check-row"><span class="check-num">01</span><span class="check-txt">실무 중심의 AI 트렌드 세션</span></div>
-        <div class="check-row"><span class="check-num">02</span><span class="check-txt">업종을 넘나드는 실무자 네트워킹</span></div>
-        <div class="check-row"><span class="check-num">03</span><span class="check-txt">글로벌 석학 및 산업 리더 초청 특강</span></div>
-        <div class="check-row"><span class="check-num">04</span><span class="check-txt">AI 도입 고민을 함께 나누는 자리</span></div>
+        <div class="check-row"><span class="check-num">01</span><span class="check-txt">국내 AI 보안 안내서·매뉴얼 핵심 정리</span></div>
+        <div class="check-row"><span class="check-num">02</span><span class="check-txt">NIST · OWASP · MITRE와 국내 가이드 연결</span></div>
+        <div class="check-row"><span class="check-num">03</span><span class="check-txt">체크리스트부터 레드티밍·운영 모니터링까지</span></div>
       </div>
     </div>
-    <div class="info-card">
-      <p class="mono-label mono-label-inv" style="margin-bottom:32px;">NEXT EVENT INFO</p>
-      <div class="info-row"><div class="info-mono">일정</div><div class="info-val">추후 공지 예정 · 정기 개최</div></div>
-      <div class="info-row"><div class="info-mono">장소</div><div class="info-val">서울 · 오프라인 + 온라인 동시</div></div>
-      <div class="info-row"><div class="info-mono">참가비</div><div class="info-val">무료 (사전 신청 필수)</div></div>
-      <div class="info-row"><div class="info-mono">형식</div><div class="info-val">강연 + Q&A + 자유 네트워킹</div></div>
-      <div style="margin-top:36px;"><a class="btn-white" href="https://page.stibee.com/subscriptions/212479" style="display:block;text-align:center;">뉴스레터에서 소식 받아보기 →</a></div>
+    <div id="registration" aria-labelledby="registration-title">
+      <p class="mono-label">REGISTRATION</p>
+      <h3 id="registration-title">웨비나 참여 신청</h3>
+      <p class="reg-progress" aria-live="polite">1 / 3 · 기본 정보</p>
+      <progress id="reg-progress" value="1" max="3" aria-label="신청 단계"></progress>
+      <form id="ignite-form" novalidate>
+        <fieldset data-step="0"><legend tabindex="-1">성함과 회사를 알려주세요</legend>
+          <label for="reg-name">성명</label><input id="reg-name" name="name" autocomplete="name" maxlength="50" required>
+          <label for="reg-company">회사</label><input id="reg-company" name="company" autocomplete="organization" maxlength="100" required>
+          <label for="reg-email">회사 이메일</label><input id="reg-email" name="email" type="email" autocomplete="email" maxlength="100" placeholder="name@company.com" required>
+          <label for="reg-phone">전화번호</label><input id="reg-phone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="010-0000-0000" required>
+        </fieldset>
+        <fieldset data-step="1" hidden><legend tabindex="-1">담당 업무를 알려주세요</legend>
+          <label for="reg-job">직무</label><select id="reg-job" name="job" required><option value="">선택해 주세요</option><option>비즈니스 / 사업개발 / 기획</option><option>AI 개발자 / 기술전문가 / 연구원 등</option><option>영업</option><option>AI 검증 / 운영 담당자</option><option>마케팅 / 인사 / 백오피스</option><option>기타</option></select>
+          <label for="reg-position">직급</label><select id="reg-position" name="position" required><option value="">선택해 주세요</option><option>경영진</option><option>실장 / 본부장</option><option>팀장</option><option>실무자</option><option>기타</option></select>
+        </fieldset>
+        <fieldset data-step="2" hidden><legend tabindex="-1">신청 정보를 확인해 주세요</legend>
+          <dl id="reg-review"></dl>
+          <label class="reg-consent"><input name="consent" type="checkbox" required><span>개인정보 수집·이용 동의 (필수)</span></label>
+          <details><summary>개인정보 수집·이용 내용</summary><p>수집 주체: 셀렉트스타 주식회사<br>목적: 웨비나 신청 접수, 참가자 관리 및 시청 링크 안내<br>항목: 성명, 회사, 전화번호, 회사 이메일, 직무, 직급<br>보유기간: 행사 종료 후 3개월<br>동의를 거부할 수 있으나, 동의하지 않으면 신청이 어렵습니다.</p></details>
+          <p class="reg-captcha-notice">이 사이트는 reCAPTCHA로 보호되며 Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">개인정보처리방침</a>과 <a href="https://policies.google.com/terms" target="_blank" rel="noopener">서비스 약관</a>이 적용됩니다.</p>
+        </fieldset>
+        <div class="reg-hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p id="reg-error" role="alert"></p>
+        <div class="reg-actions"><button type="button" id="reg-back" hidden>이전</button><button type="submit" id="reg-next">다음 <span aria-hidden="true">→</span></button></div>
+      </form>
+      <div id="reg-success" hidden tabindex="-1"><h4>참여 신청이 완료되었습니다</h4><p>12월 16일 (수) 오후 2시에 만나요.<br>시청 링크는 행사 당일 이메일과 문자로 안내드립니다.</p></div>
+      <noscript>참여 신청을 위해 브라우저의 JavaScript를 켜 주세요.</noscript>
     </div>
   </div>
+</section>
+
+<section id="event-details" class="s bg-white pad" aria-label="웨비나 상세 안내">
+  <p class="mono-label">WEBINAR DETAILS</p>
+  <img class="event-detail-image" src="images/event-20261216-detail.png" width="1080" height="4760" loading="lazy" alt="쏟아지는 AI 보안 가이드라인, 무엇을 참고하고 어떻게 적용할까요? 황민영 셀렉트스타 부대표. 2026년 12월 16일 14:00~15:30 온라인 웨비나. 국내외 가이드 비교, 실무 체크리스트, 레드티밍 및 모니터링. 13:50 입장, 14:00 발표, 15:00 질의응답, 15:30 종료.">
+  <a class="event-apply" href="#registration">참여 신청하기 →</a>
 </section>
 
 <!-- LATEST REPLAYS (white) -->
