@@ -1,0 +1,148 @@
+(function () {
+  'use strict';
+  const config = window.IGNITE_REGISTRATION;
+  const form = document.getElementById('ignite-form');
+  if (!form || !config) return;
+  const steps = Array.from(form.querySelectorAll('[data-step]'));
+  const next = document.getElementById('reg-next');
+  const back = document.getElementById('reg-back');
+  const error = document.getElementById('reg-error');
+  const labels = { name: '성명', company: '회사', email: '회사 이메일', phone: '전화번호', job: '직무', position: '직급' };
+  let step = 0;
+  let busy = false;
+  let captchaReady;
+  const startedAt = Date.now();
+  const requestId = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+
+  function showStep(value) {
+    step = value;
+    steps.forEach((item, index) => { item.hidden = index !== step; });
+    back.hidden = step === 0;
+    next.textContent = step === 2 ? '참여 신청하기' : '다음 →';
+    error.textContent = '';
+    document.querySelector('.reg-progress').textContent = (step + 1) + ' / 3 · ' + ['기본 정보', '담당 업무', '신청 확인'][step];
+    document.getElementById('reg-progress').value = step + 1;
+    if (step === 2) {
+      const review = document.getElementById('reg-review');
+      review.replaceChildren();
+      Object.entries(labels).forEach(([key, label]) => {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = label;
+        dd.textContent = form.elements[key].value.trim();
+        row.append(dt, dd);
+        review.append(row);
+      });
+    }
+    steps[step].querySelector('legend').focus({ preventScroll: true });
+  }
+  function validStep() {
+    const inputs = steps[step].querySelectorAll('input,select');
+    for (const input of inputs) {
+      input.setCustomValidity('');
+      if (input.type !== 'checkbox') input.value = input.value.trim();
+      if (input.name === 'phone' && (!/^[+\d\s().-]+$/.test(input.value) || !/^\d{9,15}$/.test(input.value.replace(/\D/g, '')))) {
+        input.setCustomValidity('전화번호를 확인해 주세요.');
+      }
+      if (!input.checkValidity()) {
+        error.textContent = input.validationMessage;
+        input.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+  form.addEventListener('input', e => { if (e.target.setCustomValidity) e.target.setCustomValidity(''); error.textContent = ''; });
+  back.addEventListener('click', () => { if (!busy && step > 0) showStep(step - 1); });
+
+  function getToken() {
+    if (!captchaReady) {
+      captchaReady = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(config.siteKey);
+        script.async = true;
+        script.onload = () => window.grecaptcha.ready(resolve);
+        script.onerror = () => reject(new Error('보안 확인을 불러오지 못했습니다. 다시 시도해 주세요.'));
+        document.head.append(script);
+      }).catch(e => { captchaReady = null; throw e; });
+    }
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('보안 확인 시간이 초과되었습니다. 다시 시도해 주세요.')), 15000);
+      captchaReady.then(() => window.grecaptcha.execute(config.siteKey, { action: 'ignite_register' }))
+        .then(token => { clearTimeout(timer); token ? resolve(token) : reject(new Error('보안 확인에 실패했습니다.')); })
+        .catch(() => { clearTimeout(timer); reject(new Error('보안 확인에 실패했습니다. 다시 시도해 주세요.')); });
+    });
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy || !validStep()) return;
+    if (step < 2) { showStep(step + 1); return; }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(config.endpoint)) {
+      error.textContent = '신청 접수 준비 중입니다. 잠시 후 다시 방문해 주세요.';
+      return;
+    }
+    busy = true;
+    next.disabled = back.disabled = true;
+    next.textContent = '신청하는 중…';
+    let timer;
+    try {
+      const payload = Object.fromEntries(new FormData(form));
+      payload.consent = form.elements.consent.checked;
+      payload.eventId = config.eventId;
+      payload.consentVersion = config.consentVersion;
+      payload.startedAt = startedAt;
+      payload.requestId = requestId;
+      payload.recaptchaToken = await getToken();
+      const controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), 30000);
+      const response = await fetch(config.endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload), signal: controller.signal, credentials: 'omit', redirect: 'follow'
+      });
+      if (!response.ok) throw new Error('접수 서버에 연결하지 못했습니다. 다시 시도해 주세요.');
+      const result = await response.json();
+      if (!result.ok || result.requestId !== requestId) throw new Error(result.message || '신청을 저장하지 못했습니다. 다시 시도해 주세요.');
+      form.hidden = true;
+      document.querySelector('.reg-progress').textContent = '신청 완료';
+      const success = document.getElementById('reg-success');
+      success.hidden = false;
+      success.focus();
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'ignite_registration_complete', event_id: config.eventId });
+    } catch (err) {
+      error.textContent = err.name === 'AbortError' ? '접수 결과를 확인하지 못했습니다. 다시 신청하면 중복 저장 없이 확인합니다.' : (err instanceof TypeError ? '연결을 확인하고 다시 시도해 주세요. 입력 내용은 유지됩니다.' : err.message);
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      next.disabled = back.disabled = false;
+      next.textContent = '참여 신청하기';
+    }
+  });
+
+  // GTM may insert or remove the fixed ribbon after page load.
+  const header = document.querySelector('body > nav');
+  let ribbon;
+  let frame;
+  const observer = new ResizeObserver(schedule);
+  if (header) observer.observe(header);
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const current = document.getElementById('qe-top');
+      if (current !== ribbon) {
+        if (ribbon) observer.unobserve(ribbon);
+        ribbon = current;
+        if (ribbon) observer.observe(ribbon);
+      }
+      const height = ribbon ? Math.max(0, ribbon.getBoundingClientRect().bottom) : 0;
+      document.documentElement.style.setProperty('--ribbon-height', height + 'px');
+      document.documentElement.style.setProperty('--ignite-header-height', (header ? header.getBoundingClientRect().height : 0) + 'px');
+    });
+  }
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', schedule);
+  schedule();
+})();
