@@ -56,24 +56,50 @@
   form.addEventListener('input', e => { if (e.target.setCustomValidity) e.target.setCustomValidity(''); error.textContent = ''; });
   back.addEventListener('click', () => { if (!busy && step > 0) showStep(step - 1); });
 
-  function getToken() {
+  // reCAPTCHA: preload early, never stay stuck after a timeout, retry once automatically.
+  const CAPTCHA_TIMEOUT = 20000;
+  function withTimeout(promise, ms) {
+    let timer;
+    return Promise.race([
+      Promise.resolve(promise),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), ms); })
+    ]).finally(() => clearTimeout(timer));
+  }
+  function loadCaptcha() {
+    if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+      return new Promise(resolve => window.grecaptcha.ready(resolve));
+    }
     if (!captchaReady) {
       captchaReady = new Promise((resolve, reject) => {
+        const old = document.getElementById('ignite-recaptcha');
+        if (old) old.remove();
         const script = document.createElement('script');
+        script.id = 'ignite-recaptcha';
         script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(config.siteKey);
         script.async = true;
-        script.onload = () => window.grecaptcha.ready(resolve);
-        script.onerror = () => reject(new Error('보안 확인을 불러오지 못했습니다. 다시 시도해 주세요.'));
+        script.onload = () => window.grecaptcha ? window.grecaptcha.ready(resolve) : reject(new Error('load'));
+        script.onerror = () => reject(new Error('load'));
         document.head.append(script);
-      }).catch(e => { captchaReady = null; throw e; });
+      });
+      captchaReady.catch(() => { captchaReady = null; });
     }
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('보안 확인 시간이 초과되었습니다. 다시 시도해 주세요.')), 15000);
-      captchaReady.then(() => window.grecaptcha.execute(config.siteKey, { action: 'ignite_register' }))
-        .then(token => { clearTimeout(timer); token ? resolve(token) : reject(new Error('보안 확인에 실패했습니다.')); })
-        .catch(() => { clearTimeout(timer); reject(new Error('보안 확인에 실패했습니다. 다시 시도해 주세요.')); });
-    });
+    return captchaReady;
   }
+  async function getToken() {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await withTimeout(loadCaptcha(), CAPTCHA_TIMEOUT);
+        const token = await withTimeout(window.grecaptcha.execute(config.siteKey, { action: 'ignite_register' }), CAPTCHA_TIMEOUT);
+        if (token) return token;
+      } catch (e) {
+        // Drop the stuck promise so the next attempt (or the next click) starts fresh.
+        captchaReady = null;
+      }
+    }
+    throw new Error('보안 확인이 지연되고 있습니다. 잠시 후 [참여 신청하기]를 다시 눌러 주세요. 광고 차단 프로그램을 사용 중이면 잠시 꺼 주세요.');
+  }
+  // Start loading reCAPTCHA as soon as the visitor begins the form, so it is ready by submit.
+  form.addEventListener('focusin', () => { loadCaptcha().catch(() => {}); }, { once: true });
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
