@@ -184,11 +184,12 @@
       const success = document.getElementById('reg-success');
       success.hidden = false;
       success.focus();
-      // GA4: one webinar_register per successful registration (GA4 adds source/medium itself).
-      // Kept separate from generate_lead, which the selectstar.ai homepage already uses for inquiries.
+      // GA4: one event_register per successful registration. Every event sign-up form on
+      // selectstar.ai / event.selectstar.ai uses this same name; reports tell them apart by page path.
+      // Kept separate from generate_lead, which the selectstar.ai homepage uses for inquiries.
       // Don't also add a GTM tag on 'ignite_registration_complete', or it will count twice.
       if (typeof window.gtag === 'function') {
-        window.gtag('event', 'webinar_register', { form_id: 'ignite-form', webinar_id: config.eventId });
+        window.gtag('event', 'event_register', { form_id: 'ignite-form' });
       }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: 'ignite_registration_complete', event_id: config.eventId });
