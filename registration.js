@@ -14,6 +14,38 @@
   const startedAt = Date.now();
   const requestId = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
 
+  // Attribution: UTM/gclid from the landing URL. Kept 7 days in this browser so a visitor who
+  // clicks an ad and comes back later (without UTM) is still credited to that ad.
+  const TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid'];
+  const TRACK_STORE = 'ignite_attribution';
+  const TRACK_TTL = 7 * 24 * 60 * 60 * 1000;
+  function externalReferrer() {
+    try {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      return ref && ref.host !== location.host ? ref.origin + ref.pathname : '';
+    } catch (e) { return ''; }
+  }
+  function readAttribution() {
+    const params = new URLSearchParams(location.search);
+    const fromUrl = {};
+    TRACK_KEYS.forEach(key => { const value = (params.get(key) || '').trim(); if (value) fromUrl[key] = value.slice(0, 300); });
+    if (Object.keys(fromUrl).length) {
+      const fresh = Object.assign(fromUrl, { referrer: externalReferrer(), savedAt: Date.now() });
+      try { localStorage.setItem(TRACK_STORE, JSON.stringify(fresh)); } catch (e) {}
+      return fresh;
+    }
+    try {
+      const stored = JSON.parse(localStorage.getItem(TRACK_STORE) || 'null');
+      if (stored && Date.now() - stored.savedAt < TRACK_TTL) return stored;
+    } catch (e) {}
+    return { referrer: externalReferrer() };
+  }
+  const attribution = readAttribution();
+  function gaClientId() {
+    const match = document.cookie.match(/(?:^|;\s*)_ga=GA\d\.\d\.(\d+\.\d+)/);
+    return match ? match[1] : '';
+  }
+
   function showStep(value) {
     step = value;
     steps.forEach((item, index) => { item.hidden = index !== step; });
@@ -134,6 +166,9 @@
       payload.consentVersion = config.consentVersion;
       payload.startedAt = startedAt;
       payload.requestId = requestId;
+      TRACK_KEYS.forEach(key => { payload[key] = attribution[key] || ''; });
+      payload.referrer = attribution.referrer || '';
+      payload.gaClientId = gaClientId();
       payload.recaptchaToken = await getToken();
       const controller = new AbortController();
       timer = setTimeout(() => controller.abort(), 30000);
@@ -149,6 +184,11 @@
       const success = document.getElementById('reg-success');
       success.hidden = false;
       success.focus();
+      // GA4: one generate_lead per successful registration (GA4 adds source/medium itself).
+      // Don't also add a GTM tag on 'ignite_registration_complete', or it will count twice.
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'generate_lead', { form_id: 'ignite-form', webinar_id: config.eventId });
+      }
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: 'ignite_registration_complete', event_id: config.eventId });
     } catch (err) {
