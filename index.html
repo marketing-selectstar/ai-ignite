@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+  <script>
+(function () {
+  var h = location.hash, i = h.indexOf('?');
+  if (i < 0) return;
+  var q = h.slice(i + 1);
+  if (!/(^|&)(utm_|gclid=)/.test(q)) return;
+  var s = location.search ? location.search + '&' + q : '?' + q;
+  history.replaceState(null, '', location.pathname + s + h.slice(0, i));
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="naver-site-verification" content="d484114630638db38ffd88db8d3705e9fcdb1553">
 <link rel="stylesheet" href="registration.css">
