@@ -2217,5 +2217,19 @@ if (window.location.protocol !== 'file:') {
   });
 }
 </script>
+<!-- 상단 띠배너(#qe-top, GTM에서 삽입)가 있을 때 헤더를 그 아래로 내림. 배너를 닫으면 원래대로 돌아감 (2026-12-17) -->
+<script>(function(){
+  var nav=document.querySelector('nav');
+  if(!nav) return;
+  function fit(){
+    var b=document.getElementById('qe-top');
+    var h=b?Math.round(b.getBoundingClientRect().height):0;
+    nav.style.top=h?h+'px':'';
+    document.body.style.paddingTop=h?h+'px':'';
+  }
+  fit();
+  new MutationObserver(fit).observe(document.body,{childList:true});
+  window.addEventListener('resize',fit);
+})();</script>
 </body>
 </html>
